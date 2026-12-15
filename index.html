@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>WEDDAILY 原型</title>
+<meta name="claude:search" content="A bilingual (Chinese and English) wedding resource platform prototype in an editorial fashion-magazine style. Visitors read inspiration stories on the home page, browse wedding brands grouped into categories such as gowns, planning, photography, florals, jewelry, venues and beauty, open a brand page with its work, and click through to the brand's own website. White-ground serif masthead layout with black text, a day/night theme toggle, magazine-cover style image cards with titles laid over the picture, a brand spotlight carousel, and illustrated placeholder images.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Marcellus&family=Inter:wght@400;500;600&family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111010);--ink:light-dark(#141414,#f1ece6);--mute:light-dark(#6d6862,#a39c95);--rule:light-dark(#e4e0db,#2e2b29);--soft:light-dark(#f7f2ee,#1b1918);--acc:light-dark(#9b2c48,#e8a0ad);--serif:'Bodoni Moda','Noto Serif SC',Georgia,serif;--sans:Inter,'Noto Sans SC',system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+a{color:inherit;text-decoration:none}
+svg{display:block;max-width:100%}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw);padding-right:max(16px,4vw)}
+.demo{background:var(--ink);color:var(--bg);font-size:13px;text-align:center;padding:6px 16px}
+.util{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute)}
+.lang button{background:none;border:0;color:var(--mute);padding:10px 8px;min-height:44px;cursor:pointer}
+.lang button[aria-pressed=true]{color:var(--ink);font-weight:600}
+.lang{display:flex;align-items:center}
+.lang .theme{width:44px;display:inline-grid;place-items:center;color:var(--ink);margin-right:6px;border-right:1px solid var(--rule)}
+.theme .sun{display:none}
+:root[data-theme=dark] .theme .sun{display:inline}:root[data-theme=dark] .theme .moon{display:none}
+.mast{text-align:center;padding:4px 0 20px}
+.mast a{font-family:'Bodoni Moda',serif;font-weight:500;font-size:clamp(40px,8.5vw,92px);letter-spacing:.05em;line-height:1;display:inline-block}
+.mast small{display:block;font-family:'Noto Serif SC',serif;font-size:14px;color:var(--mute);letter-spacing:.5em;margin-top:10px}
+nav.main{position:sticky;top:0;z-index:5;background:var(--bg);border-top:1px solid var(--ink);border-bottom:1px solid var(--rule)}
+nav.main .row{display:flex;justify-content:center;gap:clamp(18px,5vw,56px);overflow-x:auto}
+nav.main a{padding:14px 2px;font-size:15px;font-weight:500;white-space:nowrap;border-bottom:2px solid transparent}
+nav.main a.on{border-color:var(--ink)}
+main{min-height:60vh}
+.img{position:relative;overflow:hidden;background:var(--soft)}
+.img svg{width:100%;height:100%}
+.r45{aspect-ratio:4/5}.r32{aspect-ratio:3/2}.r11{aspect-ratio:1}.r43{aspect-ratio:4/3}.r169{aspect-ratio:16/9}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.08;margin:0}
+.cover{position:relative;display:block;overflow:hidden;color:#fff;background:#2a2624}
+.cover .img{position:absolute;inset:0}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(0 0 0/.32) 0,rgb(0 0 0/0) 26%,rgb(0 0 0/.08) 48%,rgb(0 0 0/.66) 100%);pointer-events:none}
+.cv{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;padding:clamp(12px,2vw,22px)}
+.cv-top,.cv-bot{display:flex;justify-content:space-between;gap:8px;font-size:13px;opacity:.92}
+.cv-mark{font-family:'Bodoni Moda',serif;letter-spacing:.06em}
+.cv-t{font-family:var(--serif);font-weight:400;font-size:clamp(24px,2.4vw,32px);line-height:1.12;text-align:center;margin:auto 0 16px;text-shadow:0 1px 14px rgb(0 0 0/.35)}
+.cv-t small{display:block;font-family:var(--sans);font-size:14px;line-height:1.5;opacity:.88;margin-top:10px}
+.cover:hover svg{transform:scale(1.03)}
+.hcover{aspect-ratio:16/8}.bcover{aspect-ratio:21/8}
+.hcover .cv-t,.bcover .cv-t{font-size:clamp(32px,5vw,68px);max-width:920px;margin-left:auto;margin-right:auto}
+.hcover .cv-t small{font-size:clamp(14px,1.4vw,18px);max-width:620px;margin:16px auto 0}
+.hcover .cv-mark{font-size:clamp(20px,3vw,34px)}
+@media(max-width:760px){.hcover{aspect-ratio:4/5}.bcover{aspect-ratio:4/3}}
+.kick{font-size:13px;font-weight:600;color:var(--acc);margin-bottom:10px}
+.dek{font-size:17px;color:var(--mute);margin:14px 0}
+.by{font-size:13px;color:var(--mute);margin:0 0 18px}
+.more{font-size:14px;border-bottom:1px solid currentColor;padding-bottom:2px;white-space:nowrap}
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding-top:clamp(24px,4vw,48px);padding-bottom:clamp(32px,5vw,64px)}
+.hero h1{font-size:clamp(34px,4.6vw,56px)}
+.sec{padding-top:24px;padding-bottom:56px}
+.sec>.sech,.band .sech{border-top:1px solid var(--ink);padding-top:20px}
+.sech{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.sech h2{font-size:clamp(26px,3vw,38px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:36px 24px}
+.card .t{padding-top:14px}
+.card h3{font-size:23px}
+.card .dek{font-size:15px;margin:8px 0 0}
+.card:hover h3,.row-card:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:28px 40px}
+.row-card{display:grid;grid-template-columns:minmax(0,140px) minmax(0,1fr);gap:18px;align-items:center;padding-bottom:28px;border-bottom:1px solid var(--rule)}
+.row-card h3{font-size:21px}
+.band{padding-top:clamp(28px,4vw,56px);padding-bottom:clamp(36px,5vw,72px)}
+.soft{background:var(--soft)}
+.blocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:20px}
+@media(min-width:1100px){.blocks{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media(min-width:520px) and (max-width:1099px){.blocks{grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr))}}
+.blk .bn{display:block;font-family:var(--serif);font-size:21px;margin-top:12px;line-height:1.2}
+.blk .bc{font-size:13px;color:var(--mute)}
+.blk:hover .bn{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.railbar{display:flex;gap:8px}
+.icon{width:44px;height:44px;border:1px solid var(--ink);background:none;cursor:pointer;font-size:18px}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,calc((100% - 60px)/4));gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin}
+.rail>*{scroll-snap-align:start}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.rail{grid-auto-columns:70%}}
+.work{all:unset;cursor:pointer;display:block;width:100%}
+.work:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.work .cap{padding-top:10px;font-size:14px}
+.work .cap b{display:block;font-family:var(--serif);font-weight:500;font-size:17px}
+.work .cap span{color:var(--mute)}
+.work:hover .img svg{transform:scale(1.03)}
+.img svg{transition:transform .6s ease}
+.logo{aspect-ratio:3/2;display:grid;place-items:center;border:1px solid var(--rule);padding:16px;text-align:center;font-size:clamp(18px,2vw,23px);line-height:1.15;background:var(--bg);transition:border-color .2s,background .2s}
+a:hover>.logo{border-color:var(--ink);background:var(--soft)}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:24px}
+.lg .meta{font-size:13px;color:var(--mute);margin-top:8px;display:flex;justify-content:space-between;gap:8px}
+.pagehead{text-align:center;padding-top:clamp(32px,5vw,64px);padding-bottom:24px}
+.pagehead h1{font-size:clamp(38px,5.5vw,64px)}
+.pagehead .dek{max-width:640px;margin-left:auto;margin-right:auto}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;justify-content:flex-start}
+.chip{border:1px solid var(--rule);border-radius:999px;padding:9px 16px;font-size:14px;background:var(--bg);cursor:pointer;white-space:nowrap;min-height:44px;flex:none}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 36px}
+.tools input,.tools select{font-size:16px;padding:10px 14px;border:1px solid var(--rule);background:var(--bg);min-height:44px;border-radius:0}
+.tools input{flex:1 1 240px}
+.blkhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-top:1px solid var(--ink);padding-top:18px;margin-bottom:20px}
+.blkhead h2{font-size:clamp(26px,3vw,34px)}
+.blkhead p{margin:0;color:var(--mute);font-size:14px}
+.blkgroup{margin-bottom:56px}
+.empty{padding:48px 0;text-align:center;color:var(--mute)}
+.crumb{font-size:13px;color:var(--mute);padding-top:24px}
+.crumb a:hover{color:var(--ink)}
+.bhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,5vw,72px);align-items:start;padding-top:24px;padding-bottom:56px}
+.logo.big{font-size:clamp(26px,3vw,40px);aspect-ratio:3/2}
+.bhead h1{font-size:clamp(36px,4.6vw,58px)}
+.bhead .cn{font-family:'Noto Serif SC',serif;font-size:18px;margin:8px 0 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:16px 0;margin:24px 0}
+.facts dt{font-size:13px;color:var(--mute)}
+.facts dd{margin:2px 0 0;font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--ink);color:var(--bg);padding:14px 28px;font-size:15px;font-weight:500;min-height:48px;border:1px solid var(--ink);cursor:pointer}
+.btn.ghost{background:none;color:var(--ink)}
+.btn:hover{opacity:.85}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--mute);margin-top:16px}
+@media(max-width:760px){.bhead{grid-template-columns:1fr}.logo.big{aspect-ratio:3/2}}
+.masonry{columns:4 230px;column-gap:20px}
+.masonry>*{break-inside:avoid;margin-bottom:28px}
+.art{max-width:740px;margin:0 auto}
+.art.h{text-align:center;padding-top:clamp(32px,5vw,64px);padding-bottom:28px}
+.art.h h1{font-size:clamp(36px,5vw,60px)}
+.wide{max-width:1100px;margin:0 auto}
+.body{padding-top:36px;padding-bottom:40px;font-size:17px;line-height:1.9}
+.body p:first-child::first-letter{font-family:var(--serif);font-size:3.4em;float:left;line-height:.9;padding:6px 10px 0 0}
+blockquote{margin:36px 0;padding:28px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);font-family:var(--serif);font-size:clamp(24px,3vw,32px);line-height:1.3;text-align:center}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:1px solid var(--ink)}
+.steps div{padding:24px 24px 24px 0;border-bottom:1px solid var(--rule)}
+.steps h3{font-size:24px;margin-bottom:8px}
+.steps p{margin:0;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:48px}
+.two h2{font-size:30px;margin-bottom:12px}
+footer{background:#131212;color:#ece6df;margin-top:24px}
+footer .wrap{padding-top:48px;padding-bottom:40px}
+footer .fm{font-family:'Bodoni Moda',serif;font-size:clamp(32px,5vw,52px);letter-spacing:.05em}
+footer .cols{display:flex;gap:28px;flex-wrap:wrap;margin:24px 0;font-size:14px}
+footer .cols a{padding:6px 0}
+footer .cols a:hover{text-decoration:underline}
+footer p{font-size:13px;color:#a39c95;margin:6px 0}
+.lb{position:fixed;inset:0;background:rgb(0 0 0/.62);display:none;place-items:center;z-index:20;padding:16px}
+.lb.open{display:grid}
+.lbbox{background:var(--bg);width:min(940px,100%);max-height:92vh;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);position:relative}
+.lbbox .info{padding:clamp(20px,4vw,40px);align-self:center}
+.lbbox h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:12px}
+.lbbox .x{position:absolute;top:8px;right:8px;background:var(--bg);border:0;width:44px;height:44px;font-size:22px;cursor:pointer;z-index:1}
+@media(max-width:700px){.lbbox{grid-template-columns:1fr}.lbbox .img{aspect-ratio:4/3}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="demo" data-u="demo">原型演示 · 品牌、文章和图片均为示例内容</div>
+<header class="wrap">
+  <div class="util">
+    <span data-u="tagline">婚礼灵感与品牌精选</span>
+    <span class="lang"><button type="button" class="theme" id="theme" data-theme-toggle aria-label="切换深色模式"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="currentColor"/><g class="sun" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg></button><button type="button" data-lang="zh" aria-pressed="true">中文</button><button type="button" data-lang="en" aria-pressed="false">EN</button></span>
+  </div>
+  <div class="mast"><a href="#home">WEDDAILY</a></div>
+</header>
+<nav class="main" aria-label="主导航">
+  <div class="wrap row">
+    <a href="#home" data-nav="home" data-u="home">首页</a>
+    <a href="#brands" data-nav="brands" data-u="dir">品牌区块</a>
+    <a href="#gallery" data-nav="gallery" data-u="gal">灵感图库</a>
+    <a href="#about" data-nav="about" data-u="about">关于</a>
+  </div>
+</nav>
+<main id="app"></main>
+<footer>
+  <div class="wrap">
+    <div class="fm">WEDDAILY</div>
+    <div class="cols">
+      <a href="#home" data-u="home">首页</a>
+      <a href="#brands" data-u="dir">品牌区块</a>
+      <a href="#gallery" data-u="gal">灵感图库</a>
+      <a href="#about" data-u="join">品牌入驻</a>
+    </div>
+    <p data-u="note">本平台仅展示品牌与作品，不参与交易。预约与咨询请直接联系品牌。</p>
+    <p>© 2026 WEDDAILY</p>
+  </div>
+</footer>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="作品"><div class="lbbox" id="lbbox"></div></div>
+
+<script>
+{
+const U={
+  demo:["原型演示 · 品牌、文章和图片均为示例内容","Prototype · brands, stories and images are all sample content"],
+  tagline:["婚礼灵感与品牌精选","Wedding stories and the brands behind them"],
+  home:["首页","Stories"],dir:["品牌区块","Directory"],gal:["灵感图库","Inspiration"],about:["关于","About"],join:["品牌入驻","List your brand"],
+  latest:["最新文章","Latest stories"],byBlock:["按区块寻找品牌","Find brands by category"],viewAll:["查看全部","View all"],
+  picks:["本周精选作品","Selected work this week"],featured:["推荐品牌","Featured brands"],more:["更多阅读","More to read"],
+  brands:["个品牌","brands"],all:["全部","All"],search:["搜索品牌名称","Search brand names"],
+  anyRegion:["全部地区","All regions"],cn:["中国大陆","Mainland China"],intl:["港澳及海外","HK & overseas"],
+  visit:["访问官网","Visit website"],viewBrand:["查看品牌","View brand"],works:["作品","Work"],related:["相关文章","Related stories"],
+  same:["同区块的其他品牌","More in this category"],
+  note:["本平台仅展示品牌与作品，不参与交易。预约与咨询请直接联系品牌。","We showcase brands and their work only and take no part in bookings. Please contact brands directly."],
+  mentioned:["文中提到的品牌","Brands in this story"],style:["风格","Style"],cat:["区块","Category"],city:["所在城市","Based in"],
+  none:["没有找到匹配的品牌","No brands match"],read:["阅读全文","Read the story"],editors:["编辑部","The editors"],
+  dirDek:["按区块浏览我们精选的婚礼品牌。点进品牌页查看作品，再前往品牌官网直接联系。","Browse the wedding brands we have chosen, by category. Open a brand to see its work, then contact them on their own website."],
+  galDek:["来自各个品牌的婚礼作品。看到喜欢的，点开就能找到它属于哪个品牌。","Wedding work from every brand in the directory. See something you like and open it to find who made it."],
+  allStyles:["全部风格","All styles"],close:["关闭","Close"],
+  aboutT:["关于我们","About us"],
+  aboutDek:["我们写婚礼，也替你挑品牌。你负责喜欢，剩下的交给你和品牌直接沟通。","We write about weddings and choose the brands worth knowing. You pick what you love, then talk to the brand directly."],
+  how:["怎么使用","How it works"],
+  s1:["读文章，找方向","Read for direction"],s1d:["首页的观点与灵感文章，帮你想清楚想要什么样的婚礼。","Opinion and inspiration on the home page help you decide what kind of wedding you want."],
+  s2:["按区块，挑品牌","Choose by category"],s2d:["婚纱、策划、摄影、花艺、配饰……每个区块都是我们筛选过的品牌。","Gowns, planning, photography, florals, jewelry and more, each a shortlist we have curated."],
+  s3:["去官网，直接联系","Contact them directly"],s3d:["品牌页一键前往对方官网，预约与报价都由你和品牌直接沟通。","Each brand page links to the brand's own website, where you book and ask for quotes yourself."],
+  forBrands:["给品牌","For brands"],
+  forBrandsD:["如果你是婚纱、策划、摄影、花艺、配饰、场地或妆造品牌，欢迎提交作品集。我们会根据风格与品质决定是否收录。","If you are a gown, planning, photography, floral, jewelry, venue or beauty brand, send us your portfolio. We list brands on style and quality."],
+  contact:["联系方式：hello@example.com（示例）","Contact: hello@example.com (sample)"],
+  forCouples:["给新人","For couples"],
+  forCouplesD:["我们支持中英双语，内容同时面向国内新人和海外华人。我们不收取新人任何费用，也不参与你和品牌之间的交易。","The site is in Chinese and English, for couples in China and across the diaspora. We charge couples nothing and take no part in any booking."]
+};
+const CITY=[["上海","Shanghai"],["北京","Beijing"],["杭州","Hangzhou"],["成都","Chengdu"],["深圳","Shenzhen"],["香港","Hong Kong"],["新加坡","Singapore"],["温哥华","Vancouver"],["伦敦","London"],["悉尼","Sydney"]];
+const STY={fr:["法式","French"],min:["极简","Minimal"],cn:["新中式","Modern Chinese"],gd:["花园","Garden"],vt:["复古","Vintage"]};
+const BLOCKS=[
+  {id:"gowns",n:["婚纱礼服","Bridal wear"],d:["定制与成衣婚纱、晨袍与晚宴礼服","Gowns, robes and evening looks"],k:["gown"],p:"ivory",
+   w:[["缎面一字肩婚纱","Satin off-the-shoulder gown"],["长拖尾蕾丝婚纱","Lace gown with a long train"],["极简吊带直筒裙","Minimal slip column"]],
+   bd:["专注定制与高级成衣婚纱，擅长利落的剪裁，让面料本身的质感说话。","Made-to-measure and ready-to-wear bridal, known for clean cuts that let the fabric speak."]},
+  {id:"planning",n:["婚礼策划","Planning & design"],d:["从概念到当天执行的整体策划","From the first idea to the day itself"],k:["arch","table"],p:"blush",
+   w:[["三十人庭院晚宴","A courtyard dinner for thirty"],["城市屋顶仪式","A rooftop ceremony in the city"],["中西两场式婚礼","A day in two ceremonies"]],
+   bd:["提供从概念、视觉到当天执行的整体策划，擅长小型和目的地婚礼。","Full planning from concept and design to the day itself, with a gift for intimate and destination weddings."]},
+  {id:"photo",n:["摄影摄像","Photo & film"],d:["纪实摄影、胶片与婚礼影片","Documentary photography, film and video"],k:["arch","venue","table"],p:"mist",
+   w:[["黄昏草坪纪实","The lawn at dusk"],["胶片质感婚礼日","A wedding day on film"],["海边清晨誓言","Vows by the sea at dawn"]],
+   bd:["以纪实手法记录婚礼，偏爱自然光与真实瞬间，提供照片与影片。","Documentary wedding photography and film, partial to natural light and unposed moments."]},
+  {id:"floral",n:["花艺布置","Florals & décor"],d:["仪式拱门、桌花与手捧花","Arches, tablescapes and bouquets"],k:["bouquet","arch"],p:"sage",
+   w:[["不对称仪式拱门","An asymmetric ceremony arch"],["低矮长桌花","Low florals for a long table"],["初夏手捧花","An early-summer bouquet"]],
+   bd:["以季节花材为主，作品自然、松弛，擅长大型装置与长桌花艺。","Seasonal, loose and natural floristry, from large installations to long-table runners."]},
+  {id:"jewelry",n:["珠宝配饰","Jewelry & accessories"],d:["婚戒、耳饰、头纱与发饰","Rings, earrings, veils and hairpieces"],k:["ring"],p:"champ",
+   w:[["珍珠耳饰与发夹","Pearl earrings and hair clips"],["细圈对戒","Fine-band wedding rings"],["手工刺绣头纱","A hand-embroidered veil"]],
+   bd:["手工制作婚戒与新娘配饰，从珍珠耳饰到刺绣头纱都可定制。","Handmade wedding rings and bridal accessories, from pearl earrings to embroidered veils."]},
+  {id:"venue",n:["场地酒店","Venues"],d:["花房、庄园、庭院与酒店","Glasshouses, estates, courtyards and hotels"],k:["venue","table"],p:"mist",
+   w:[["玻璃花房仪式厅","The glasshouse ceremony hall"],["湖畔长桌晚宴","A long-table dinner by the lake"],["老洋房庭院","An old villa courtyard"]],
+   bd:["可容纳二十至两百位宾客，室内外场地兼备，适合仪式与晚宴。","Indoor and outdoor spaces for twenty to two hundred guests, for ceremony and dinner."]},
+  {id:"beauty",n:["妆发造型","Hair & makeup"],d:["新娘妆容、发型与当天跟妆","Bridal makeup, hair and on-the-day styling"],k:["gown","bouquet"],p:"blush",
+   w:[["低盘发与珍珠发饰","A low chignon with pearl pins"],["清透底妆","Sheer bridal skin"],["晚宴换造型","An evening change of look"]],
+   bd:["擅长清透自然的新娘妆与盘发，提供试妆与当天全程跟妆。","Fresh, natural bridal makeup and hair, with trials and all-day styling."]}
+];
+// id, name, cn, block, city, tags
+const B=[
+ ["maison-lune","Maison Lune","月光婚纱","gowns",0,["fr","min"]],["atelier-nova","Atelier Nova","诺瓦定制","gowns",5,["min","vt"]],["blanc-studio","Blanc Studio","白色工作室","gowns",2,["min","fr"]],["silk-veil","Silk & Veil","丝与纱","gowns",8,["vt","gd"]],
+ ["eden","Eden Weddings","伊甸婚礼","planning",0,["gd","fr"]],["hush","Hush","静谧策划","planning",3,["min","cn"]],["long-table","The Long Table","长桌","planning",7,["cn","gd"]],["oriel","Oriel Events","奥瑞尔","planning",6,["fr","vt"]],
+ ["ferne","Ferne Photo","蕨影像","photo",1,["min","gd"]],["halftone","Halftone Film","半调电影","photo",4,["vt","min"]],["little-light","Little Light","微光","photo",2,["gd","fr"]],["north-frame","North Frame","北框","photo",9,["min","vt"]],
+ ["bloom-theory","Bloom Theory","花开理论","floral",0,["gd","fr"]],["moss-mist","Moss & Mist","苔雾花艺","floral",3,["gd","min"]],["petal-office","Petal Office","花瓣办公室","floral",1,["min","cn"]],["wildgarden","Wildgarden","野园","floral",7,["gd","vt"]],
+ ["aurum-lab","Aurum Lab","金屿","jewelry",5,["min","vt"]],["pearl-hour","Pearl Hour","珍珠时刻","jewelry",0,["fr","vt"]],["thread-tiara","Thread & Tiara","丝冠","jewelry",8,["vt","fr"]],["kin","Kin","衿","jewelry",2,["cn","min"]],
+ ["glasshouse","The Glasshouse","玻璃花房","venue",2,["gd","min"]],["lakeside","Lakeside Hall","湖畔礼堂","venue",3,["gd","cn"]],["courtyard-21","Courtyard 21","二十一号院","venue",1,["cn","vt"]],["villa-serein","Villa Serein","赛琳庄园","venue",6,["fr","gd"]],
+ ["rouge-room","Rouge Room","胭脂房","beauty",0,["fr","vt"]],["soft-hours","Soft Hours","柔时","beauty",4,["min","cn"]],["halo","Halo Beauty","光晕造型","beauty",9,["min","gd"]],["mira","Mira Studio","米拉","beauty",5,["fr","min"]]
+].map((r,i)=>({id:r[0],name:r[1],cn:r[2],block:r[3],city:r[4],tags:r[5],i,url:"https://example.com/"+r[0]}));
+const LOGO=[
+ "font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:.14em;text-transform:uppercase",
+ "font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;font-size:1.3em",
+ "font-family:Inter,sans-serif;font-weight:600;letter-spacing:.32em;text-transform:uppercase;font-size:.72em",
+ "font-family:Marcellus,serif;letter-spacing:.2em;text-transform:uppercase;font-size:.9em",
+ "font-family:'Bodoni Moda',serif;font-style:italic;font-weight:400;font-size:1.1em",
+ "font-family:Inter,sans-serif;font-weight:400;text-transform:lowercase;letter-spacing:-.02em;font-size:1.1em",
+ "font-family:'Cormorant Garamond',serif;font-weight:500;text-transform:uppercase;letter-spacing:.18em"
+];
+const PALS=["blush","sage","champ","dusk","mist","ivory"];
+const W=B.flatMap(b=>{const bl=blk(b.block);return [0,1,2].map(k=>({id:b.id+"-"+k,b,t:bl.w[k],kind:bl.k[(b.i+k)%bl.k.length],pal:PALS[(b.i*2+k)%6],style:b.tags[k%2]}))});
+const KICK={op:["观点","Opinion"],in:["灵感","Inspiration"],gd:["指南","Guide"]};
+const A=[
+ {c:"op",k:"arch",p:"blush",date:"2026.12.12",br:["eden","hush","bloom-theory"],
+  t:["小型婚礼不是妥协，而是一种选择","The small wedding is a choice, not a compromise"],
+  d:["越来越多的新人把宾客名单缩到三十人以内。他们换来了什么？","More couples are cutting the guest list to under thirty. Here is what they get in return."],
+  b:[["过去，婚礼的规模常被当作诚意的尺度：桌数越多，似乎越体面。如今，越来越多的新人开始反过来想——如果只邀请真正重要的人，这一天会是什么样子？","For a long time the size of a wedding stood in for its sincerity: more tables, more face. Now many couples ask the opposite question: what would the day look like with only the people who truly matter?"],
+     ["答案往往是：更长的晚餐、更从容的仪式，以及把预算花在真正在意的地方——一件值得留下的礼服，一位懂光线的摄影师，或者一整面墙的鲜花。","The answer is usually a longer dinner, an unhurried ceremony, and a budget that goes where it counts: a gown worth keeping, a photographer who understands light, a wall of flowers."],
+     ["小型婚礼对策划的要求其实更高：空间、动线和灯光，都要为少数人重新设计。下面这几个团队，是我们认为在这件事上做得最好的。","A small wedding asks more of its planners, not less. Space, flow and light all have to be rethought for a few guests. Below are the teams we think do it best."]],
+  q:["人少了，每一个细节反而都被看见了。","With fewer people, every detail is finally seen."]},
+ {c:"in",k:"gown",p:"ivory",date:"2026.12.10",br:["maison-lune","blanc-studio","silk-veil"],
+  t:["2027 春夏婚纱：回到干净的轮廓","Spring 2027 bridal: back to the clean line"],
+  d:["少一点蕾丝，多一点剪裁。今年的婚纱在做减法。","Less lace, more cut. This season's gowns are subtracting."],
+  b:[["从缎面一字肩到无袖直筒，新一季婚纱几乎都在强调同一件事：让面料和剪裁自己说话。","From satin off-the-shoulder to sleeveless columns, the new season keeps returning to one idea: let fabric and cut do the talking."],
+     ["如果你喜欢这个方向，可以从下面几家工作室的作品看起。点进品牌页，就能前往他们的官网预约试纱。","If this is your direction, start with the studios below. Each brand page links to their website, where you can book a fitting."]],
+  q:["最好的婚纱，是十年后翻照片仍不觉得过时的那一件。","The best gown is the one that still looks right when you find the photos ten years later."]},
+ {c:"gd",k:"arch",p:"sage",date:"2026.12.08",br:["ferne","little-light","north-frame"],
+  t:["挑选婚礼摄影师之前，先问这五个问题","Five questions to ask before you book a photographer"],
+  d:["作品集只能告诉你一半，另一半要靠你自己问。","A portfolio tells you half the story. The rest you have to ask."],
+  b:[["一，能否看一整场婚礼的完整交付，而不只是精选？二，阴天或室内光线不足时怎么处理？三，修图风格能否调整？","One: can you see a full delivered wedding, not just highlights? Two: how do they handle grey skies or dim rooms? Three: can the editing style be adjusted?"],
+     ["四，交付周期多长，是否提供全部底片？五，当天是一个人还是一个团队？这些问题没有标准答案，却能很快帮你判断彼此是否合拍。","Four: how long until delivery, and do you get every frame? Five: is it one person or a team on the day? None has a right answer, but together they show quickly whether you fit."]],
+  q:["风格可以模仿，判断力不能。","Style can be copied. Judgment cannot."]},
+ {c:"in",k:"bouquet",p:"sage",date:"2026.12.05",br:["bloom-theory","moss-mist","wildgarden"],
+  t:["把花园搬进宴会厅","Bringing the garden indoors"],
+  d:["不对称的花艺、低矮的桌花和大量绿植，让室内婚礼也有了户外的呼吸感。","Asymmetric arrangements, low centrepieces and plenty of green give an indoor wedding room to breathe."],
+  b:[["花园风并不意味着一定要在户外。关键是“看起来像自己长出来的”：花材高低错落，颜色也不必完全统一。","A garden feel does not need a garden. The trick is to look grown rather than placed: mixed heights, colours that do not quite match."],
+     ["低矮的桌花让宾客可以隔桌交谈；入口和仪式区，则适合用一两处大体量的装置来留下记忆点。","Low centrepieces keep conversation flowing across the table. The entrance and the ceremony are where one or two large installations earn their keep."]],
+  q:["花不是装饰，是空间里的天气。","Flowers are not decoration. They are the weather of a room."]},
+ {c:"op",k:"table",p:"dusk",date:"2026.12.02",br:["long-table","oriel","courtyard-21"],
+  t:["两种传统，同一天：海外华人的婚礼","Two traditions, one day: weddings in the Chinese diaspora"],
+  d:["上午敬茶，傍晚交换誓言。越来越多的新人不再二选一。","Tea ceremony in the morning, vows at dusk. More couples refuse to choose."],
+  b:[["对生活在海外的华人新人来说，婚礼常常要同时回应两个家庭、两种语言和两套礼仪。","For Chinese couples living abroad, a wedding often has to answer to two families, two languages and two sets of customs."],
+     ["常见的做法是把一天分成两个章节：上午是中式的接亲与敬茶，傍晚是西式的仪式与晚宴。换一套礼服，也换一种节奏。","The usual answer is a day in two chapters: the door games and tea in the morning, a Western ceremony and dinner at dusk. A change of dress, and of pace."]],
+  q:["不是折中，而是把两种爱都完整地讲一遍。","Not a compromise: both kinds of love, told in full."]},
+ {c:"gd",k:"ring",p:"champ",date:"2026.11.28",br:["pearl-hour","thread-tiara","aurum-lab"],
+  t:["配饰的减法：头纱、耳饰与手套","Accessories, edited: veils, earrings and gloves"],
+  d:["选对一件，比戴满全身更重要。","One right piece matters more than a full set."],
+  b:[["如果礼服已经足够有存在感，配饰最好只留一个重点：一副珍珠耳饰，或者一条长度刚好的头纱。","If the gown already makes a statement, give the accessories one focus: a pair of pearl earrings, or a veil of exactly the right length."],
+     ["手套正在回归，但建议只在仪式时佩戴，晚宴时取下，方便敬酒和拍照。","Gloves are back, but wear them for the ceremony and take them off for dinner. It is easier for toasts and photographs."]],
+  q:["配饰的作用是收尾，而不是开场。","Accessories finish a look. They do not open it."]},
+ {c:"in",k:"venue",p:"mist",date:"2026.11.25",br:["glasshouse","villa-serein","lakeside"],
+  t:["在玻璃花房里结婚","Getting married in a glasshouse"],
+  d:["自然光、植物，和一点点不确定的天气。","Natural light, plants, and a little uncertainty about the weather."],
+  b:[["玻璃花房同时解决了两个问题：它有户外的光线，又不怕下雨。需要留意的是夏天的温度和傍晚的灯光。","A glasshouse solves two problems at once: outdoor light, and no fear of rain. Watch the summer heat, and plan the lighting for dusk."],
+     ["建议在仪式的同一时段去实地看场，并和摄影师一起确定仪式的朝向。","Visit at the same hour as your ceremony, and choose which way the ceremony faces together with your photographer."]],
+  q:["下午四点的光，是花房最好的布景。","Four o'clock light is a glasshouse's best set."]}
+].map((a,i)=>({...a,n:i+1}));
+
+const P={blush:["#f6e9e6","#e9cdc7","#c07f86","#8e4a57"],sage:["#eef1ea","#cfd8c8","#8fa384","#4f6549"],champ:["#f5eee2","#e2d1b2","#b8955c","#7a5e33"],dusk:["#3a3140","#6d5566","#e3b2a6","#f5e1d6"],mist:["#eaeff2","#c5d2db","#7f97a8","#3e5465"],ivory:["#fbf8f3","#ece4d8","#c9b9a2","#8b7a63"]};
+let lang="zh";
+try{lang=localStorage.getItem("wd-lang")||"zh"}catch(e){}
+let theme="light";
+try{theme=localStorage.getItem("wd-theme")||"light"}catch(e){}
+function applyTheme(){document.documentElement.dataset.theme=theme;const t=document.getElementById("theme");
+ if(t)t.setAttribute("aria-label",theme==="dark"?(lang==="en"?"Switch to light mode":"切换为白天模式"):(lang==="en"?"Switch to dark mode":"切换为夜间模式"))}
+const L=a=>a[lang==="en"?1:0];
+const u=k=>L(U[k]);
+function blk(id){return BLOCKS.find(x=>x.id===id)}
+const byId=id=>B.find(x=>x.id===id);
+
+let sid=0;
+function flower(x,y,r,c,c2){return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x+r*.12}" cy="${y-r*.1}" r="${r*.62}" fill="${c2}" opacity=".5"/><circle cx="${x}" cy="${y}" r="${r*.26}" fill="${c}"/>`}
+function leaf(x,y,r,a){return `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.38}" fill="#7d9273" opacity=".75" transform="rotate(${a} ${x} ${y})"/>`}
+const K={
+ arch(p){let s=`<ellipse cx="200" cy="505" rx="320" ry="95" fill="${p[1]}"/><path d="M178 500 L222 500 L211 428 L189 428Z" fill="#fff" opacity=".55"/>`;
+  for(let r=0;r<3;r++){const y=436+r*22,z=8+r*3;for(let c=0;c<4;c++){s+=`<rect x="${172-(c+1)*(z+9)-r*8}" y="${y}" width="${z}" height="${z+4}" fill="${p[3]}" opacity=".3"/><rect x="${228+c*(z+9)+r*8}" y="${y}" width="${z}" height="${z+4}" fill="${p[3]}" opacity=".3"/>`}}
+  s+=`<path d="M115 430 V230 A85 85 0 0 1 285 230 V430" fill="none" stroke="${p[3]}" stroke-width="9" opacity=".75"/><path d="M128 430 V232 A72 72 0 0 1 272 232 V430" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/>`;
+  [[110,262,-30],[126,190,-60],[290,262,30],[274,200,60]].forEach(l=>s+=leaf(l[0]+14,l[1],22,l[2]));
+  const F=[[115,250,20],[122,206,16],[140,172,18],[168,150,14],[285,252,21],[278,210,15],[104,288,12],[296,290,13],[132,230,10],[264,230,10]],C=["#fff",p[2],"#fff",p[0]];
+  F.forEach((f,j)=>s+=flower(f[0],f[1],f[2],C[j%4],j%2?"#fff":p[2]));return s},
+ gown(p){return `<rect x="236" y="70" width="120" height="230" fill="#fff" opacity=".5"/><path d="M296 70V300M236 150H356" stroke="${p[1]}" stroke-width="3"/><ellipse cx="200" cy="472" rx="150" ry="16" fill="${p[3]}" opacity=".18"/><path d="M200 96v26" stroke="${p[3]}" stroke-width="2"/><path d="M182 134 Q200 118 218 134" fill="none" stroke="${p[3]}" stroke-width="2"/><path d="M184 142 Q200 132 216 142 L222 232 Q300 380 336 470 L64 470 Q100 380 178 232Z" fill="#fff"/><path d="M200 236 L222 232 Q300 380 336 470 L236 470 Q228 360 200 236Z" fill="${p[1]}" opacity=".5"/><path d="M178 232 Q200 242 222 232" fill="none" stroke="${p[2]}" stroke-width="2.5"/><path d="M120 470 Q160 380 194 252 M272 470 Q242 380 208 252" fill="none" stroke="${p[1]}" stroke-width="1.5"/>`},
+ bouquet(p){let s=`<circle cx="200" cy="240" r="160" fill="#fff" opacity=".3"/>`;
+  for(let k=-4;k<=4;k++)s+=`<path d="M${200+k*9} 300 L${200+k*2.5} 462" stroke="#6b7f5f" stroke-width="3"/>`;
+  s+=`<path d="M182 356 h36 l4 22 h-44z" fill="${p[2]}"/><path d="M192 378 l-14 62 M208 378 l16 58" stroke="${p[2]}" stroke-width="4" fill="none"/>`;
+  [[118,262,-20],[282,262,20],[140,196,-50],[262,192,50],[200,316,90],[160,312,60],[240,312,-60]].forEach(l=>s+=leaf(l[0],l[1],30,l[2]));
+  const F=[[200,224,40],[150,246,30],[252,250,32],[174,180,27],[230,178,28],[128,294,21],[274,296,22],[200,286,30],[162,302,17],[240,306,17]],C=["#fff",p[2],"#fff",p[0],p[2]];
+  F.forEach((f,j)=>s+=flower(f[0],f[1],f[2],C[j%5],j%2?"#fff":p[2]));return s},
+ ring(p,i){return `<path d="M0 360 Q120 320 220 370 T400 350 V500 H0Z" fill="#fff" opacity=".45"/><ellipse cx="205" cy="394" rx="120" ry="14" fill="${p[3]}" opacity=".18"/><circle cx="172" cy="300" r="78" fill="none" stroke="url(#m${i})" stroke-width="12"/><circle cx="248" cy="318" r="62" fill="none" stroke="url(#m${i})" stroke-width="8"/><path d="M152 222 l8 -14 h24 l8 14z" fill="#fff" stroke="${p[3]}" stroke-width="1.5"/><path d="M152 222 h40 l-20 24z" fill="#fff" stroke="${p[3]}" stroke-width="1.5"/><path d="M300 150 v24 M288 162 h24 M120 140 v14 M113 147 h14" stroke="#fff" stroke-width="2"/>`},
+ table(p){let s=`<path d="M0 90 Q200 170 400 90" fill="none" stroke="${p[3]}" stroke-width="1.5" opacity=".6"/>`;
+  for(let j=1;j<10;j++){const t=j/10,y=(1-t)*(1-t)*90+2*(1-t)*t*170+t*t*90;s+=`<circle cx="${t*400}" cy="${y+4}" r="3.5" fill="#ffd892"/><circle cx="${t*400}" cy="${y+4}" r="10" fill="#ffd892" opacity=".2"/>`}
+  s+=`<path d="M30 500 L370 500 L246 290 L154 290Z" fill="#fff" opacity=".92"/>`;
+  for(let k=0;k<6;k++){const t=k/5,y=300+t*170,dx=22+t*70,h=24+t*44,w=3+t*5;
+   s+=`<circle cx="200" cy="${y-4}" r="${6+t*12}" fill="${p[2]}"/><circle cx="${208+t*12}" cy="${y}" r="${4+t*7}" fill="${p[1]}"/>`;
+   [-1,1].forEach(g=>{const x=200+g*dx;s+=`<circle cx="${x}" cy="${y-h-6}" r="${10+t*14}" fill="#ffd892" opacity=".25"/><rect x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" fill="#fff" stroke="${p[1]}" stroke-width=".6"/><ellipse cx="${x}" cy="${y-h-5}" rx="${w*.6}" ry="${3+t*4}" fill="#ffcf7a"/>`})}
+  return s},
+ venue(p){let g="";[134,178,222,266].forEach(x=>g+=`<path d="M${x} 236V426" stroke="${p[3]}" stroke-width="1.2" opacity=".6"/>`);
+  return `<circle cx="70" cy="250" r="80" fill="${p[3]}" opacity=".35"/><circle cx="340" cy="230" r="95" fill="${p[3]}" opacity=".3"/><ellipse cx="200" cy="470" rx="300" ry="70" fill="${p[1]}"/><path d="M90 236 L200 146 L310 236Z" fill="#fff" opacity=".6" stroke="${p[3]}" stroke-width="2"/><path d="M200 146V236M145 191V236M255 191V236" stroke="${p[3]}" stroke-width="1.2" opacity=".6"/><rect x="90" y="236" width="220" height="190" fill="#fff" opacity=".5" stroke="${p[3]}" stroke-width="2"/><rect x="96" y="300" width="208" height="120" fill="#ffe6b3" opacity=".5"/>${g}<path d="M92 300H308M92 362H308" stroke="${p[3]}" stroke-width="1.2" opacity=".6"/><path d="M178 426V362a22 22 0 0 1 44 0V426" fill="${p[3]}" opacity=".55"/><circle cx="60" cy="432" r="34" fill="${p[3]}" opacity=".6"/><circle cx="350" cy="442" r="40" fill="${p[3]}" opacity=".55"/><circle cx="96" cy="452" r="22" fill="${p[3]}" opacity=".45"/>`}
+};
+function art(kind,pal,label){const p=P[pal],i=++sid;
+ return `<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}"><defs><linearGradient id="s${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p[0]}"/><stop offset="1" stop-color="${p[1]}"/></linearGradient><linearGradient id="m${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p[2]}"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="${p[3]}"/></linearGradient></defs><rect width="400" height="500" fill="url(#s${i})"/>${K[kind](p,i)}</svg>`}
+
+const cardA=(a,r="r32")=>`<a class="card" href="#story-${a.n}"><div class="img ${r}">${art(a.k,a.p,L(a.t))}</div><div class="t"><div class="kick">${L(KICK[a.c])}</div><h3>${L(a.t)}</h3><p class="dek">${L(a.d)}</p></div></a>`;
+const rowA=a=>`<a class="row-card" href="#story-${a.n}"><div class="img r11">${art(a.k,a.p,L(a.t))}</div><div><div class="kick">${L(KICK[a.c])}</div><h3>${L(a.t)}</h3><p class="by" style="margin:8px 0 0">${a.date}</p></div></a>`;
+const logo=(b,cls="")=>`<div class="logo ${cls}" style="${LOGO[b.i%7]}">${b.name}</div>`;
+const tile=b=>`<a class="lg" href="#brand-${b.id}">${logo(b)}<div class="meta"><span>${lang==="zh"?b.cn:L(blk(b.block).n)}</span><span>${L(CITY[b.city])}</span></div></a>`;
+const work=(w,r="r45")=>`<button type="button" class="work" data-work="${w.id}"><div class="img ${r}">${art(w.kind,w.pal,L(w.t))}</div><div class="cap"><b>${L(w.t)}</b><span>${w.b.name} · ${L(STY[w.style])}</span></div></button>`;
+function cover(o){const g=o.href?"a":"div";return `<${g} class="cover ${o.r||"r45"}"${o.href?` href="${o.href}"`:""}><div class="img">${art(o.k,o.p,o.t)}</div><div class="cv"><div class="cv-top"><span class="cv-mark">WEDDAILY</span><span>${o.tr||""}</span></div><div class="cv-t">${o.t}${o.sub?`<small>${o.sub}</small>`:""}</div><div class="cv-bot"><span>${o.bl||""}</span><span>${o.br||""}</span></div></div></${g}>`}
+const spot=(b,r)=>{const w=W.find(x=>x.b===b);return cover({href:"#brand-"+b.id,r,k:w.kind,p:w.pal,t:b.name,sub:lang==="zh"?b.cn:"",tr:u("spot"),bl:L(blk(b.block).n),br:L(CITY[b.city])})};
+const sech=(t,link,label)=>`<div class="sech"><h2>${t}</h2>${link?`<a class="more" href="${link}">${label||u("viewAll")}</a>`:""}</div>`;
+
+function home(){const a=A[0];
+ const picks=W.filter((_,i)=>i%4===1).slice(0,8);
+ const spots=B.filter((_,i)=>i%2===0).slice(0,10);
+ return `<section class="wrap" style="padding-top:clamp(20px,3vw,40px);padding-bottom:clamp(32px,4vw,56px)">${cover({href:"#story-1",r:"hcover",k:a.k,p:a.p,t:L(a.t),sub:L(a.d),tr:L(KICK[a.c]),bl:u("editors"),br:a.date})}</section>
+ <section class="wrap sec">${sech(u("latest"))}<div class="grid">${A.slice(1,4).map(x=>cardA(x)).join("")}</div></section>
+ <section class="wrap sec"><div class="sech"><h2>${u("spot")}</h2><div class="railbar"><button type="button" class="icon" data-rail="-1" aria-label="${u("prev")}">←</button><button type="button" class="icon" data-rail="1" aria-label="${u("next")}">→</button><a class="more" href="#brands" style="align-self:center;margin-left:8px">${u("viewAll")}</a></div></div><div class="rail">${spots.map(spot).join("")}</div></section>
+ <section class="band soft"><div class="wrap">${sech(u("byBlock"),"#brands")}<div class="blocks">${BLOCKS.map(b=>`<a class="blk" href="#brands-${b.id}"><div class="img r43">${art(b.k[0],b.p,L(b.n))}</div><span class="bn">${L(b.n)}</span><span class="bc">${B.filter(x=>x.block===b.id).length} ${u("brands")}</span></a>`).join("")}</div></div></section>
+ <section class="wrap sec"><div class="sech"><h2>${u("picks")}</h2><div class="railbar"><button type="button" class="icon" data-rail="-1" aria-label="${u("prev")||"prev"}">←</button><button type="button" class="icon" data-rail="1" aria-label="next">→</button><a class="more" href="#gallery" style="align-self:center;margin-left:8px">${u("viewAll")}</a></div></div><div class="rail">${picks.map(w=>work(w)).join("")}</div></section>
+ <section class="wrap sec">${sech(u("featured"),"#brands")}<div class="lgrid">${B.filter((_,i)=>i%4===0).map(tile).join("")}</div></section>
+ <section class="wrap sec">${sech(u("more"))}<div class="list">${A.slice(4).map(rowA).join("")}</div></section>`}
+
+let q="",rg="all";
+function dir(cur){
+ return `<section class="wrap pagehead"><h1>${u("dir")}</h1><p class="dek">${u("dirDek")}</p></section>
+ <section class="wrap"><div class="tabs" role="group" aria-label="${u("cat")}"><a class="chip" href="#brands" aria-pressed="${cur==="all"}">${u("all")}</a>${BLOCKS.map(b=>`<a class="chip" href="#brands-${b.id}" aria-pressed="${cur===b.id}">${L(b.n)}</a>`).join("")}</div>
+ <div class="tools"><input id="q" type="search" placeholder="${u("search")}" aria-label="${u("search")}" value="${q.replace(/"/g,"&quot;")}"><select id="rg" aria-label="region"><option value="all">${u("anyRegion")}</option><option value="cn">${u("cn")}</option><option value="intl">${u("intl")}</option></select></div>
+ <div id="dirlist" data-cur="${cur}"></div></section>`}
+function dirList(){const el=document.getElementById("dirlist");if(!el)return;const cur=el.dataset.cur,s=q.trim().toLowerCase();
+ const html=BLOCKS.filter(b=>cur==="all"||cur===b.id).map(b=>{const list=B.filter(x=>x.block===b.id&&(rg==="all"||(rg==="cn")===(x.city<5))&&(!s||x.name.toLowerCase().includes(s)||x.cn.includes(s)));
+  return list.length?`<div class="blkgroup"><div class="blkhead"><h2>${L(b.n)}</h2><p>${L(b.d)} · ${list.length} ${u("brands")}</p></div><div class="lgrid">${list.map(tile).join("")}</div></div>`:""}).join("");
+ el.innerHTML=html||`<p class="empty">${u("none")}</p>`}
+
+function brand(id){const b=byId(id);if(!b)return home();const bl=blk(b.block);
+ const ws=W.filter(w=>w.b===b),rel=A.filter(a=>a.br.includes(b.id)),same=B.filter(x=>x.block===b.block&&x!==b);
+ return `<nav class="wrap crumb" aria-label="breadcrumb"><a href="#brands">${u("dir")}</a> / <a href="#brands-${bl.id}">${L(bl.n)}</a> / ${b.name}</nav>
+ <section class="wrap" style="padding-top:16px">${cover({r:"bcover",k:ws[0].kind,p:ws[0].pal,t:b.name,sub:b.cn,tr:u("spot"),bl:L(bl.n),br:L(CITY[b.city])})}</section>
+ <section class="wrap bhead">${logo(b,"big")}<div><div class="kick">${L(bl.n)}</div><h1>${b.name}</h1><p class="cn">${b.cn}</p><p class="dek">${L(bl.bd)}</p>
+ <dl class="facts"><div><dt>${u("city")}</dt><dd>${L(CITY[b.city])}</dd></div><div><dt>${u("style")}</dt><dd>${b.tags.map(t=>L(STY[t])).join(" / ")}</dd></div><div><dt>${u("cat")}</dt><dd>${L(bl.n)}</dd></div></dl>
+ <div class="ctas"><a class="btn" href="${b.url}" target="_blank" rel="noopener">${u("visit")} ↗</a></div><p class="note">${u("note")}</p></div></section>
+ <section class="wrap sec">${sech(u("works"))}<div class="grid">${ws.map(w=>work(w)).join("")}</div></section>
+ ${rel.length?`<section class="wrap sec">${sech(u("related"))}<div class="list">${rel.map(rowA).join("")}</div></section>`:""}
+ <section class="wrap sec">${sech(u("same"),"#brands-"+bl.id)}<div class="lgrid">${same.map(tile).join("")}</div></section>`}
+
+let gb="all",gs="all";
+function gallery(){
+ return `<section class="wrap pagehead"><h1>${u("gal")}</h1><p class="dek">${u("galDek")}</p></section>
+ <section class="wrap"><div class="tabs" role="group" aria-label="${u("cat")}"><button type="button" class="chip" data-gb="all" aria-pressed="${gb==="all"}">${u("all")}</button>${BLOCKS.map(b=>`<button type="button" class="chip" data-gb="${b.id}" aria-pressed="${gb===b.id}">${L(b.n)}</button>`).join("")}</div>
+ <div class="tabs" role="group" aria-label="${u("style")}"><button type="button" class="chip" data-gs="all" aria-pressed="${gs==="all"}">${u("allStyles")}</button>${Object.keys(STY).map(k=>`<button type="button" class="chip" data-gs="${k}" aria-pressed="${gs===k}">${L(STY[k])}</button>`).join("")}</div>
+ <div class="masonry" id="ggrid" style="margin-top:24px"></div></section>`}
+function galList(){const el=document.getElementById("ggrid");if(!el)return;const R=["r45","r11","r32","r45"];
+ const list=W.filter(w=>(gb==="all"||w.b.block===gb)&&(gs==="all"||w.b.tags.includes(gs)));
+ el.innerHTML=list.length?list.map((w,i)=>work(w,R[i%4])).join(""):`<p class="empty">${u("none")}</p>`}
+
+function story(n){const a=A[n-1];if(!a)return home();
+ const paras=a.b.map(p=>`<p>${L(p)}</p>`);paras.splice(1,0,`<blockquote>${L(a.q)}</blockquote>`);
+ const others=A.filter(x=>x!==a).slice(0,3);
+ return `<header class="wrap art h"><div class="kick">${L(KICK[a.c])}</div><h1>${L(a.t)}</h1><p class="dek">${L(a.d)}</p><p class="by">${u("editors")} · ${a.date}</p></header>
+ <div class="wrap"><div class="img r169 wide">${art(a.k,a.p,L(a.t))}</div></div>
+ <div class="wrap"><article class="art body">${paras.join("")}</article></div>
+ <section class="wrap sec">${sech(u("mentioned"))}<div class="lgrid">${a.br.map(id=>tile(byId(id))).join("")}</div></section>
+ <section class="wrap sec">${sech(u("more"))}<div class="grid">${others.map(x=>cardA(x)).join("")}</div></section>`}
+
+function about(){
+ return `<section class="wrap pagehead"><h1>${u("aboutT")}</h1><p class="dek">${u("aboutDek")}</p></section>
+ <section class="wrap sec">${sech(u("how"))}<div class="steps">${["s1","s2","s3"].map(k=>`<div><h3>${u(k)}</h3><p>${u(k+"d")}</p></div>`).join("")}</div></section>
+ <section class="wrap sec"><div class="two"><div><h2>${u("forCouples")}</h2><p>${u("forCouplesD")}</p></div><div id="join"><h2>${u("forBrands")}</h2><p>${u("forBrandsD")}</p><p class="note">${u("contact")}</p></div></div></section>`}
+
+U.prev=["上一组","Previous"];U.next=["下一组","Next"];U.spot=["品牌聚焦","Brand spotlight"];
+
+const app=document.getElementById("app");
+function render(){const h=location.hash.slice(1)||"home";let html,nav="home";
+ if(h==="brands"||h.startsWith("brands-")){nav="brands";html=dir(h==="brands"?"all":(blk(h.slice(7))?h.slice(7):"all"))}
+ else if(h.startsWith("brand-")){nav="brands";html=brand(h.slice(6))}
+ else if(h==="gallery"){nav="gallery";html=gallery()}
+ else if(h.startsWith("story-")){html=story(+h.slice(6))}
+ else if(h==="about"){nav="about";html=about()}
+ else html=home();
+ app.innerHTML=html;
+ const rs=document.getElementById("rg");if(rs)rs.value=rg;
+ dirList();galList();
+ document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("on",a.dataset.nav===nav));
+}
+function statics(){document.documentElement.lang=lang==="en"?"en":"zh-CN";
+ document.querySelectorAll("[data-u]").forEach(e=>e.textContent=u(e.dataset.u));
+ document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
+ document.title=lang==="en"?"WEDDAILY prototype":"WEDDAILY 原型";applyTheme()}
+
+const lb=document.getElementById("lb"),lbbox=document.getElementById("lbbox");let lastFocus=null;
+function openWork(id){const w=W.find(x=>x.id===id);if(!w)return;lastFocus=document.activeElement;
+ lbbox.innerHTML=`<button type="button" class="x" data-close aria-label="${u("close")}">×</button><div class="img r45">${art(w.kind,w.pal,L(w.t))}</div><div class="info"><div class="kick">${L(blk(w.b.block).n)} · ${L(STY[w.style])}</div><h2>${L(w.t)}</h2><p class="dek">${w.b.name} · ${w.b.cn} · ${L(CITY[w.b.city])}</p><div class="ctas"><a class="btn" href="#brand-${w.b.id}" data-close>${u("viewBrand")}</a><a class="btn ghost" href="${w.b.url}" target="_blank" rel="noopener">${u("visit")} ↗</a></div><p class="note">${u("note")}</p></div>`;
+ lb.classList.add("open");lbbox.querySelector(".x").focus()}
+function closeWork(){lb.classList.remove("open");if(lastFocus)lastFocus.focus()}
+
+document.addEventListener("click",e=>{const t=e.target.closest("[data-work],[data-lang],[data-close],[data-gb],[data-gs],[data-rail]");
+ if(e.target===lb){closeWork();return}
+ if(e.target.closest("[data-theme-toggle]")){theme=theme==="dark"?"light":"dark";try{localStorage.setItem("wd-theme",theme)}catch(_){}applyTheme();return}
+ if(!t)return;
+ if(t.dataset.work){openWork(t.dataset.work)}
+ else if(t.dataset.lang){lang=t.dataset.lang;try{localStorage.setItem("wd-lang",lang)}catch(_){}statics();render()}
+ else if(t.hasAttribute("data-close")){lb.classList.remove("open")}
+ else if(t.dataset.gb){gb=t.dataset.gb;document.querySelectorAll("[data-gb]").forEach(c=>c.setAttribute("aria-pressed",c.dataset.gb===gb));galList()}
+ else if(t.dataset.gs){gs=t.dataset.gs;document.querySelectorAll("[data-gs]").forEach(c=>c.setAttribute("aria-pressed",c.dataset.gs===gs));galList()}
+ else if(t.dataset.rail){const r=t.closest("section").querySelector(".rail");r.scrollBy({left:+t.dataset.rail*r.clientWidth*.8,behavior:"smooth"})}
+});
+document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;dirList()}});
+document.addEventListener("change",e=>{if(e.target.id==="rg"){rg=e.target.value;dirList()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&lb.classList.contains("open"))closeWork();
+ const r=document.activeElement&&document.activeElement.closest(".rail");if(r&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){r.scrollBy({left:(e.key==="ArrowRight"?1:-1)*r.clientWidth*.8,behavior:"smooth"})}});
+window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
+statics();render();
+}
+</script>
+</body>
+</html>
